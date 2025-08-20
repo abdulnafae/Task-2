@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Language Translation Tool</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>🌍 Language Translation Tool</h1>
+
+    <textarea id="text" placeholder="Enter text here..."></textarea>
+
+    <div class="dropdowns">
+      <select id="source">
+        <option value="en">English</option>
+        <option value="fr">French</option>
+        <option value="hi">Hindi</option>
+      </select>
+
+      <select id="target">
+        <option value="hi">Hindi</option>
+        <option value="en">English</option>
+        <option value="fr">French</option>
+      </select>
+    </div>
+
+    <button onclick="translateText()">Translate</button>
+    <p id="error" class="error"></p>
+
+    <h3>Translated Text:</h3>
+    <p id="result" class="result-box"></p>
+
+    <div style="margin-top: 15px;">
+      <button onclick="copyText()">Copy</button>
+      <button onclick="speakText()">🔊 Speak</button>
+    </div>
+  </div>
+
+  <script>
+    const sourceSelect = document.getElementById("source");
+    const targetSelect = document.getElementById("target");
+    const translateBtn = document.querySelector("button");
+    const errorMsg = document.getElementById("error");
+
+    function checkLanguages() {
+        if (sourceSelect.value === targetSelect.value) {
+            errorMsg.innerText = "⚠ Source and target language cannot be the same. Please choose a different target language.";
+            translateBtn.disabled = true;
+        } else {
+            errorMsg.innerText = "";
+            translateBtn.disabled = false;
+        }
+    }
+
+    sourceSelect.addEventListener("change", checkLanguages);
+    targetSelect.addEventListener("change", checkLanguages);
+
+    function translateText() {
+      const text = document.getElementById("text").value;
+      const source = sourceSelect.value;
+      const target = targetSelect.value;
+
+      fetch('/translate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `text=${encodeURIComponent(text)}&source=${source}&target=${target}`
+      })
+      .then(res => res.json())
+      .then(data => {
+        const resultText = data.translated_text;
+        document.getElementById("result").innerText = resultText;
+      });
+    }
+
+    function copyText() {
+      const text = document.getElementById("result").innerText;
+      if (text) {
+        navigator.clipboard.writeText(text);
+        alert("Text copied!");
+      }
+    }
+
+    function speakText() {
+      const text = document.getElementById("result").innerText;
+      if (text) {
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = targetSelect.value; // match target language
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(msg);
+      } else {
+        alert("Please translate something first!");
+      }
+    }
+</script>
+
+
+</body>
+</html>
